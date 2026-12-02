@@ -57,9 +57,36 @@ const accountSchema = new mongoose.Schema(
   { timestamps: true },
 );
 accountSchema.index({ userId: 1, bsYear: 1, bsMonth: 1 }, { unique: true });
+const residenceSchema = new mongoose.Schema(
+  {
+    userId: { type: mongoose.Schema.Types.ObjectId, required: true, unique: true, index: true },
+    moveInBsDate: { type: String, required: true },
+  },
+  { timestamps: true },
+);
+const livingBillSchema = new mongoose.Schema(
+  {
+    userId: { type: mongoose.Schema.Types.ObjectId, required: true, index: true },
+    category: {
+      type: String,
+      enum: ["RENT", "ELECTRICITY", "INTERNET", "WATER", "DRINKING_WATER"],
+      required: true,
+    },
+    dueDateBs: { type: String, required: true },
+    amount: { type: Number, min: 0.01, required: true },
+    units: { type: Number, min: 0 },
+    unitPrice: { type: Number, min: 0 },
+    paid: { type: Boolean, default: false },
+    note: { type: String, maxlength: 300 },
+  },
+  { timestamps: true },
+);
+livingBillSchema.index({ userId: 1, dueDateBs: 1 });
 const User = mongoose.model("User", userSchema),
   Transaction = mongoose.model("Transaction", txSchema),
-  MonthlyAccount = mongoose.model("MonthlyAccount", accountSchema);
+  MonthlyAccount = mongoose.model("MonthlyAccount", accountSchema),
+  Residence = mongoose.model("Residence", residenceSchema),
+  LivingBill = mongoose.model("LivingBill", livingBillSchema);
 const auth = (q, r, n) => {
   try {
     q.user = jwt.verify(
@@ -350,6 +377,87 @@ app.post("/api/monthly-accounts/:year/:month/:action", auth, async (q, r) => {
       { upsert: true, new: true },
     ),
   );
+});
+app.get("/api/living", auth, async (q, r) => {
+  const [residence, bills] = await Promise.all([
+    Residence.findOne({ userId: q.user.id }),
+    LivingBill.find({ userId: q.user.id }).sort({ dueDateBs: 1, createdAt: 1 }),
+  ]);
+  r.json({ moveInBsDate: residence?.moveInBsDate || "", bills });
+});
+app.put("/api/living/profile", auth, async (q, r) => {
+  const moveInBsDate = String(q.body.moveInBsDate || "");
+  try {
+    bsParts(moveInBsDate);
+  } catch {
+    return r.status(400).json({ error: "Enter a valid BS move-in date (YYYY/MM/DD)." });
+  }
+  r.json(
+    await Residence.findOneAndUpdate(
+      { userId: q.user.id },
+      { moveInBsDate },
+      { upsert: true, new: true, runValidators: true },
+    ),
+  );
+});
+app.post("/api/living/bills", auth, async (q, r) => {
+  const category = String(q.body.category || "");
+  const dueDateBs = String(q.body.dueDateBs || "");
+  const allowed = ["RENT", "ELECTRICITY", "INTERNET", "WATER", "DRINKING_WATER"];
+  try {
+    bsParts(dueDateBs);
+  } catch {
+    return r.status(400).json({ error: "Enter a valid BS due date (YYYY/MM/DD)." });
+  }
+  if (!allowed.includes(category))
+    return r.status(400).json({ error: "Choose a valid bill type." });
+  const units = Number(q.body.units);
+  const unitPrice = Number(q.body.unitPrice);
+  const amount =
+    category === "ELECTRICITY" ? units * unitPrice : Number(q.body.amount);
+  if (
+    !Number.isFinite(amount) ||
+    amount <= 0 ||
+    (category === "ELECTRICITY" &&
+      (!Number.isFinite(units) ||
+        units <= 0 ||
+        !Number.isFinite(unitPrice) ||
+        unitPrice <= 0))
+  )
+    return r.status(400).json({
+      error:
+        category === "ELECTRICITY"
+          ? "Enter valid electricity units and price per unit."
+          : "Enter an amount greater than zero.",
+    });
+  const bill = await LivingBill.create({
+    userId: q.user.id,
+    category,
+    dueDateBs,
+    amount,
+    ...(category === "ELECTRICITY" ? { units, unitPrice } : {}),
+    note: String(q.body.note || "").slice(0, 300),
+  });
+  r.status(201).json(bill);
+});
+app.patch("/api/living/bills/:id", auth, async (q, r) => {
+  if (typeof q.body.paid !== "boolean")
+    return r.status(400).json({ error: "Choose whether the bill is paid." });
+  const bill = await LivingBill.findOneAndUpdate(
+    { _id: q.params.id, userId: q.user.id },
+    { paid: q.body.paid },
+    { new: true },
+  );
+  if (!bill) return r.status(404).json({ error: "Bill not found." });
+  r.json(bill);
+});
+app.delete("/api/living/bills/:id", auth, async (q, r) => {
+  const bill = await LivingBill.findOneAndDelete({
+    _id: q.params.id,
+    userId: q.user.id,
+  });
+  if (!bill) return r.status(404).json({ error: "Bill not found." });
+  r.json({ ok: true });
 });
 const port = process.env.PORT || 5000;
 if (!process.env.MONGODB_URI || !process.env.JWT_SECRET) {

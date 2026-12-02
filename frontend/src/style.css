@@ -366,3 +366,188 @@ select {
     font-size: 12px;
   }
 }
+
+
+/* Housing and household bill tracker */
+.living {
+  display: grid;
+  gap: 18px;
+}
+.stay-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+}
+.stay-panel h2,
+.calendar-heading h2,
+.bills-title h2 {
+  margin: 7px 0;
+}
+.living-kicker {
+  color: #7d8477;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+}
+.stay-panel p {
+  margin: 8px 0 0;
+}
+.stay-form {
+  display: flex;
+  align-items: end;
+  gap: 10px;
+  min-width: 320px;
+}
+.stay-form label {
+  flex: 1;
+}
+.living-stats {
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0;
+}
+.calendar-panel {
+  padding: 22px;
+}
+.calendar-heading,
+.bills-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.calendar-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.calendar-controls > button:last-child {
+  margin-left: 8px;
+}
+.bs-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 15px;
+}
+.calendar-weekday {
+  padding: 8px 0;
+  text-align: center;
+  color: #858b80;
+  font-size: 11px;
+  font-weight: 600;
+}
+.calendar-blank {
+  min-height: 43px;
+}
+.calendar-day {
+  position: relative;
+  min-height: 43px;
+  padding: 6px 4px;
+  border-radius: 10px;
+  color: #30372e;
+  background: #f7f8f4;
+}
+.calendar-day:hover {
+  background: #e8eee3;
+  color: #344c34;
+}
+.calendar-day.today {
+  box-shadow: inset 0 0 0 1px #9bb397;
+}
+.calendar-day.chosen {
+  background: #38563c;
+  color: white;
+}
+.calendar-day i {
+  position: absolute;
+  right: 4px;
+  top: 3px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #d77952;
+  color: white;
+  font-size: 9px;
+  font-style: normal;
+}
+.calendar-hint {
+  margin: 13px 0 0;
+  color: #858b80;
+  font-size: 12px;
+}
+.bills-section {
+  margin-top: 4px;
+}
+.bills-title {
+  margin-bottom: 12px;
+}
+.bills-title .clear-date {
+  width: auto;
+  margin: 0;
+}
+.bill-status {
+  padding: 8px 10px;
+  color: #825c1f;
+  background: #f7eedb;
+  white-space: nowrap;
+  font-size: 11px;
+}
+.bill-status.paid {
+  color: #365b3c;
+  background: #e7eee4;
+}
+.bill-estimate {
+  padding: 12px;
+  border-radius: 10px;
+  background: #f5f6f1;
+  color: #6e7569;
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+}
+.bill-estimate strong {
+  color: #344c34;
+}
+@media (max-width: 680px) {
+  .stay-panel {
+    display: grid;
+  }
+  .stay-form {
+    min-width: 0;
+  }
+  .living-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .living-stats article {
+    padding: 14px 10px;
+  }
+  .living-stats small {
+    font-size: 10px;
+  }
+  .living-stats b {
+    font-size: 14px;
+  }
+  .calendar-panel {
+    padding: 16px 12px;
+  }
+  .calendar-day {
+    min-height: 39px;
+  }
+  .calendar-controls {
+    gap: 0;
+  }
+  .calendar-controls > button:last-child {
+    margin-left: 4px;
+    padding: 10px;
+    font-size: 11px;
+  }
+  .entries article {
+    flex-wrap: wrap;
+  }
+  .bill-status {
+    margin-left: auto;
+  }
+}

@@ -1,4 +1,4 @@
-MessMate
+# MessMate
 
 MessMate is a responsive React app for students to track mess meals, snack spending, and advances. It uses the Bikram Sambat (BS) calendar and keeps each account's records private.
 
@@ -13,6 +13,9 @@ MessMate is a responsive React app for students to track mess meals, snack spend
 - Record lunch and dinner by date, time, food type, and plate quantity. Meal totals use the configured veg or non-veg price.
 - Record snacks with an entered amount.
 - Record advances and assign each one to the BS month it covers.
+- Track your BS move-in date and the number of days you have lived in your room.
+- Add room rent, electricity, internet, water, and drinking-water bills with BS due dates; mark bills paid and see monthly totals.
+- Calculate electricity totals from units used multiplied by the price per unit.
 - View recent activity, transaction history, monthly totals, and available balance.
 - Store data in MongoDB and protect account passwords with bcrypt hashing. API access uses JWT authentication.
 
