@@ -61,6 +61,7 @@ const residenceSchema = new mongoose.Schema(
   {
     userId: { type: mongoose.Schema.Types.ObjectId, required: true, unique: true, index: true },
     moveInBsDate: { type: String, required: true },
+    roomAdvance: { type: Number, min: 0, default: 0 },
   },
   { timestamps: true },
 );
@@ -383,19 +384,22 @@ app.get("/api/living", auth, async (q, r) => {
     Residence.findOne({ userId: q.user.id }),
     LivingBill.find({ userId: q.user.id }).sort({ dueDateBs: 1, createdAt: 1 }),
   ]);
-  r.json({ moveInBsDate: residence?.moveInBsDate || "", bills });
+  r.json({ moveInBsDate: residence?.moveInBsDate || "", roomAdvance: residence?.roomAdvance || 0, bills });
 });
 app.put("/api/living/profile", auth, async (q, r) => {
   const moveInBsDate = String(q.body.moveInBsDate || "");
+  const roomAdvance = Number(q.body.roomAdvance ?? 0);
   try {
     bsParts(moveInBsDate);
   } catch {
     return r.status(400).json({ error: "Enter a valid BS move-in date (YYYY/MM/DD)." });
   }
+  if (!Number.isFinite(roomAdvance) || roomAdvance < 0)
+    return r.status(400).json({ error: "Room advance must be zero or greater." });
   r.json(
     await Residence.findOneAndUpdate(
       { userId: q.user.id },
-      { moveInBsDate },
+      { moveInBsDate, roomAdvance },
       { upsert: true, new: true, runValidators: true },
     ),
   );

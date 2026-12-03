@@ -540,6 +540,8 @@ function Living({ api }) {
   const today = nowBS();
   const [moveIn, setMoveIn] = useState("");
   const [moveInInput, setMoveInInput] = useState(today);
+  const [roomAdvance, setRoomAdvance] = useState(0);
+  const [advanceInput, setAdvanceInput] = useState(0);
   const [bills, setBills] = useState([]);
   const [month, setMonth] = useState(today.slice(0, 7));
   const [selectedDate, setSelectedDate] = useState(today);
@@ -557,6 +559,8 @@ function Living({ api }) {
       const data = await api("/api/living");
       setMoveIn(data.moveInBsDate || "");
       setMoveInInput(data.moveInBsDate || today);
+      setRoomAdvance(Number(data.roomAdvance || 0));
+      setAdvanceInput(Number(data.roomAdvance || 0));
       setBills(data.bills || []);
     } catch (e) {
       setError(e.message);
@@ -594,10 +598,11 @@ function Living({ api }) {
       const date = new NepaliDate(moveInInput).format("YYYY/MM/DD");
       await api("/api/living/profile", {
         method: "PUT",
-        body: JSON.stringify({ moveInBsDate: date }),
+        body: JSON.stringify({ moveInBsDate: date, roomAdvance: Number(advanceInput || 0) }),
       });
       setMoveIn(date);
       setMoveInInput(date);
+      setRoomAdvance(Number(advanceInput || 0));
     } catch (e) {
       setError(e.message || "Enter a valid BS date.");
     }
@@ -678,7 +683,17 @@ function Living({ api }) {
               required
             />
           </label>
-          <button type="submit">Save date</button>
+          <label>
+            Room advance paid (Rs.)
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              value={advanceInput}
+              onChange={(e) => setAdvanceInput(e.target.value)}
+            />
+          </label>
+          <button type="submit">Save room details</button>
         </form>
       </section>
 
@@ -686,7 +701,9 @@ function Living({ api }) {
         <article><small>Total this month</small><b>Rs. {total.toLocaleString("en-IN")}</b></article>
         <article><small>Paid</small><b>Rs. {paidTotal.toLocaleString("en-IN")}</b></article>
         <article><small>Still due</small><b>Rs. {remaining.toLocaleString("en-IN")}</b></article>
+        <article><small>Room advance paid</small><b>Rs. {roomAdvance.toLocaleString("en-IN")}</b></article>
       </div>
+      <p className="living-advance-hint">Room advance is kept separate from this month’s rent and bills.</p>
 
       <section className="panel calendar-panel">
         <div className="calendar-heading">
